@@ -16,7 +16,7 @@ MenuBarColorPicker is a macOS `MenuBarExtra` app that turns colour picking into 
 - Configurable hex format: `#` on/off, `uppercase/lowercase`
 - Dock icon on/off
 - Launch at login
-- Color picker with round loupe and on-screen color selection
+- Color picker with round loupe and on-screen color selection (system color sampler, `Esc` cancels)
 - Persistent list of custom colors (30 slots)
 - Additional color lists: Developer, Web Safe, CSS Named Colors, RAL Classic (approximated)
 - Editable format fields (input in all formats supported)
@@ -25,7 +25,7 @@ MenuBarColorPicker is a macOS `MenuBarExtra` app that turns colour picking into 
 ---
 
 ## Requirements
-- macOS 15.2 or later (Screen Recording permission is required for the color picker)
+- macOS 15.2 or later (no Screen Recording permission required)
 - Apple Silicon only
 - Xcode 15+ (SwiftUI, MenuBarExtra)
 
@@ -64,7 +64,7 @@ Alternatively, right-click the app in Finder and choose "Open".
 - `Launch at login`: Autostart at login.
 
 ## Color Picker Note
-The color picker uses Screen Recording to read the screen. macOS may require permission for this. In some setups, Input Monitoring is also required for global clicks.
+The color picker uses the macOS system color sampler (`NSColorSampler`). It reads the screen on the app's behalf, so neither Screen Recording nor Input Monitoring permission is required. Click to pick a color, press `Esc` to cancel.
 
 ## Persistence
 Custom colors are stored as JSON in `UserDefaults`. The UI shows fixed placeholders when fewer than 30 colors exist.
