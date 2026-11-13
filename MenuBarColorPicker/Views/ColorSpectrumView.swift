@@ -43,16 +43,23 @@ struct ColorSpectrumView: View {
     }
     
     private func syncFromSelectedColor() {
-        guard let color = selectedColor?.nsColor else { return }
+        guard let selected = selectedColor else { return }
+        // Our own selection echoed back via the binding: keep the handle
+        // exactly where the user released it.
+        if selected.isApproximatelyEqual(to: currentColor()) { return }
 
         var h: CGFloat = 0
         var s: CGFloat = 0
         var b: CGFloat = 0
         var a: CGFloat = 0
-        color.getHue(&h, saturation: &s, brightness: &b, alpha: &a)
+        selected.nsColor.getHue(&h, saturation: &s, brightness: &b, alpha: &a)
 
-        hue = Double(h)
-        saturation = Double(s)
+        // HSB is ambiguous for greys (hue undefined) and black (hue and
+        // saturation undefined): keep the previous values in those cases.
+        if b > 0 {
+            if s > 0 { hue = Double(h) }
+            saturation = Double(s)
+        }
         brightness = Double(b)
         alpha = Double(a)
         cx = saturation

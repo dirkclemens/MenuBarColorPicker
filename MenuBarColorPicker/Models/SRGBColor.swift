@@ -50,6 +50,12 @@ struct SRGBColor: Equatable {
         return SRGBColor(color) ?? SRGBColor(r: 0, g: 0, b: 0, a: clamp01(alpha))
     }
 
+    /// True when both colours are equal within `tolerance` per channel.
+    func isApproximatelyEqual(to other: SRGBColor, tolerance: Double = 1e-6) -> Bool {
+        abs(r - other.r) <= tolerance && abs(g - other.g) <= tolerance &&
+        abs(b - other.b) <= tolerance && abs(a - other.a) <= tolerance
+    }
+
     static func clamp01(_ value: Double) -> Double {
         min(max(value, 0.0), 1.0)
     }
