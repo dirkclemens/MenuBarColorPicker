@@ -20,7 +20,8 @@ struct MenuBarContentView: View {
     @AppStorage("showFormatLCH") private var showFormatLCH = true
     @AppStorage("showFormatSwiftColor") private var showFormatSwiftColor = true
     
-    @State private var statusText: String = " "
+    @State private var statusText: String = ""
+    @State private var statusToken = UUID()
     @State private var paletteMode: PaletteMode = .spectrum
     @State private var selectedColor: SRGBColor?
     @State private var lastCopiedFormat: String?
@@ -69,16 +70,12 @@ struct MenuBarContentView: View {
                 .frame(width: 280)
                 .transition(.move(edge: .top).combined(with: .opacity))
                 .onChange(of: colorPicker.pickedColor) { _, color in
-                    guard let color else { return }
+                    guard let color, let picked = SRGBColor(color)?.clamped() else { return }
                     paletteStore.add(color: color)
-                    setSelectedColor(SRGBColor(color))
+                    setSelectedColor(picked)
                     scheduleFormatSync()
+                    copyToClipboard(formattedHex(for: picked), label: "Picked color")
                     colorPicker.pickedColor = nil
-                }
-                .onChange(of: colorPicker.lastError) { _, error in
-                    if let error {
-                        statusText = error
-                    }
                 }
                 .onAppear {
                     scheduleFormatSync()
@@ -94,11 +91,11 @@ struct MenuBarContentView: View {
                     footerButtons
                 }
                 .padding(12)
-                .frame(width: 200)
+                .frame(width: 280)
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
-        .animation(.easeInOut(duration: 0.6), value: page)
+        .animation(.easeInOut(duration: 0.25), value: page)
         .onChange(of: showFormatHex) { _, _ in scheduleFormatSync() }
         .onChange(of: showFormatRGB) { _, _ in scheduleFormatSync() }
         .onChange(of: showFormatHSL) { _, _ in scheduleFormatSync() }
@@ -272,7 +269,8 @@ struct MenuBarContentView: View {
                 CurrentColorPreviewView(
                     color: currentColor(),
                     onCopy: { color in
-                        ClipboardManager.copy(ColorFormatter.hexString(color, uppercase: true, prefix: true))
+                        guard let srgb = SRGBColor(color) else { return }
+                        copyToClipboard(formattedHex(for: srgb), label: "Current color")
                     },
                     onAdd: { color in
                         onAdd(color)
@@ -326,7 +324,7 @@ struct MenuBarContentView: View {
                     }
                 }
                 if showFormatSwiftColor {
-                    formatRow(label: "swift:", text: $swiftColorInput, copyValue: swiftColorValue, isInvalid: false) {}
+                    formatRow(label: "swift:", text: $swiftColorInput, copyValue: swiftColorValue, isInvalid: false, isEditable: false) {}
                 }
             }
 
@@ -338,18 +336,35 @@ struct MenuBarContentView: View {
         }
     }
 
-    private func formatRow(label: String, text: Binding<String>, copyValue: String, isInvalid: Bool, onSubmit: @escaping () -> Void) -> some View {
+    private func formatRow(label: String, text: Binding<String>, copyValue: String, isInvalid: Bool, isEditable: Bool = true, onSubmit: @escaping () -> Void) -> some View {
         HStack {
-            TextField(label, text: text)
-                .textFieldStyle(.roundedBorder)
-                .textSelection(.enabled)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 6)
-                        .stroke(isInvalid ? Color.red : Color.clear, lineWidth: 1)
-                )
-                .onSubmit(onSubmit)
+            if isEditable {
+                TextField(label, text: text)
+                    .textFieldStyle(.roundedBorder)
+                    .textSelection(.enabled)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 6)
+                            .stroke(isInvalid ? Color.red : Color.clear, lineWidth: 1)
+                    )
+                    .onSubmit(onSubmit)
+            } else {
+                // Output-only format (no parser): show as selectable text.
+                Text(text.wrappedValue.isEmpty ? label : text.wrappedValue)
+                    .foregroundStyle(text.wrappedValue.isEmpty ? .secondary : .primary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                    .textSelection(.enabled)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 3)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(
+                        RoundedRectangle(cornerRadius: 5)
+                            .stroke(Color.secondary.opacity(0.35), lineWidth: 1)
+                    )
+                    .help(text.wrappedValue)
+            }
             Button(action: {
-                ClipboardManager.copy(copyValue)
+                copyToClipboard(copyValue, label: label.replacingOccurrences(of: ":", with: "").uppercased())
             }) {
                 Image(systemName: "doc.on.doc")
                     .font(.system(size: 10))
@@ -359,13 +374,13 @@ struct MenuBarContentView: View {
     }
 
     private var formatValidationMessage: String? {
-        if showFormatHex, hexInputInvalid { return "Ungueltiges HEX-Format" }
-        if showFormatRGB, rgbInputInvalid { return "Ungueltiges RGB-Format" }
-        if showFormatHSL, hslInputInvalid { return "Ungueltiges HSL-Format" }
-        if showFormatHSB, hsbInputInvalid { return "Ungueltiges HSB-Format" }
-        if showFormatCMYK, cmykInputInvalid { return "Ungueltiges CMYK-Format" }
-        if showFormatLAB, labInputInvalid { return "Ungueltiges LAB-Format" }
-        if showFormatLCH, lchInputInvalid { return "Ungueltiges LCH-Format" }
+        if showFormatHex, hexInputInvalid { return "Invalid HEX format" }
+        if showFormatRGB, rgbInputInvalid { return "Invalid RGB format" }
+        if showFormatHSL, hslInputInvalid { return "Invalid HSL format" }
+        if showFormatHSB, hsbInputInvalid { return "Invalid HSB format" }
+        if showFormatCMYK, cmykInputInvalid { return "Invalid CMYK format" }
+        if showFormatLAB, labInputInvalid { return "Invalid LAB format" }
+        if showFormatLCH, lchInputInvalid { return "Invalid LCH format" }
         return nil
     }
     
@@ -439,26 +454,32 @@ struct MenuBarContentView: View {
             }
             
             Spacer()
+            Text(statusText)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .truncationMode(.middle)
+                .help(statusText)
+            Spacer()
             Button(action: { NSApp.terminate(nil) }) {
                 Image(systemName: "power")
                     .font(.system(size: 12))
             }
             .foregroundColor(.secondary)
-            .help(NSLocalizedString("QuitMenuTitle", comment: ""))
+            .help("Quit")
         }
         .font(.caption)
     }
 
     private func goToPreviousPage() {
         guard let previous = Page(rawValue: page.rawValue - 1) else { return }
-        withAnimation(.easeInOut(duration: 0.2)) {
+        withAnimation(.easeInOut(duration: 0.25)) {
             page = previous
         }
     }
 
     private func goToNextPage() {
         guard let next = Page(rawValue: page.rawValue + 1) else { return }
-        withAnimation(.easeInOut(duration: 0.2)) {
+        withAnimation(.easeInOut(duration: 0.25)) {
             page = next
         }
     }
@@ -698,7 +719,7 @@ struct MenuBarContentView: View {
     private func parseHSL(_ text: String) -> SRGBColor? {
         let values = extractNumbers(from: text)
         guard values.count == 3 || values.count == 4 else { return nil }
-        let h = values[0].truncatingRemainder(dividingBy: 360.0)
+        let h = normalizedHue(values[0])
         let s = clamp01(values[1] / 100.0)
         let l = clamp01(values[2] / 100.0)
         let alpha = values.count == 4 ? clamp01(values[3]) : 1.0
@@ -754,7 +775,7 @@ struct MenuBarContentView: View {
         if s > 1.0 { s = s / 100.0 }
         if br > 1.0 { br = br / 100.0 }
 
-        let hue = clamp01(h / 360.0)
+        let hue = normalizedHue(h) / 360.0
         let sat = clamp01(s)
         let bri = clamp01(br)
         let a = clamp01(alpha > 1.0 ? alpha / 100.0 : alpha)
@@ -820,10 +841,31 @@ struct MenuBarContentView: View {
             .replacingOccurrences(of: "(", with: "")
             .replacingOccurrences(of: ")", with: "")
             .replacingOccurrences(of: "%", with: "")
+        // Accept legacy "a, b, c" as well as modern CSS "a b c / alpha".
         return cleaned
-            .split(separator: ",")
-            .compactMap { CGFloat(Double($0.trimmingCharacters(in: .whitespacesAndNewlines)) ?? .nan) }
-            .filter { !$0.isNaN }
+            .split(whereSeparator: { $0 == "," || $0 == "/" || $0.isWhitespace })
+            .compactMap { Double($0).map { CGFloat($0) } }
+    }
+
+    /// Wraps any hue angle (also negative ones) into 0..<360.
+    private func normalizedHue(_ degrees: CGFloat) -> CGFloat {
+        let h = degrees.truncatingRemainder(dividingBy: 360.0)
+        return h < 0 ? h + 360.0 : h
+    }
+
+    private func copyToClipboard(_ value: String, label: String) {
+        guard !value.isEmpty else { return }
+        ClipboardManager.copy(value)
+        showStatus("\(label): \(value) copied")
+    }
+
+    private func showStatus(_ text: String) {
+        let token = UUID()
+        statusToken = token
+        statusText = text
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+            if statusToken == token { statusText = "" }
+        }
     }
 
     private func clamp01(_ value: CGFloat) -> CGFloat {
@@ -846,9 +888,9 @@ struct MenuBarContentView: View {
         let response = panel.runModal()
         guard response == .OK, let url = panel.url else { return }
         if paletteStore.exportToJSON(url: url) {
-            statusText = "Custom colors saved"
+            showStatus("Custom colors saved")
         } else {
-            statusText = "Failed to save custom colors"
+            showStatus("Failed to save custom colors")
         }
     }
 
@@ -862,9 +904,9 @@ struct MenuBarContentView: View {
             let response = panel.runModal()
             guard response == .OK, let url = panel.url else { return }
             if paletteStore.importFromJSON(url: url) {
-                statusText = "Custom colors loaded"
+                showStatus("Custom colors loaded")
             } else {
-                statusText = "Failed to load custom colors"
+                showStatus("Failed to load custom colors")
             }
         }
     }
@@ -917,52 +959,45 @@ struct MenuBarContentView: View {
                 let value = alpha < 0.999
                     ? ColorFormatter.hexStringWithAlpha(color, uppercase: hexUppercase, prefix: hexPrefix)
                     : ColorFormatter.hexString(color, uppercase: hexUppercase, prefix: hexPrefix)
-                ClipboardManager.copy(value)
-                statusText = "\(name): \(value) copied"
+                copyToClipboard(value, label: name)
             }
         }
         if showFormatRGB {
             Button("Copy RGB") {
                 let alpha = color.srgb.alphaComponent
                 let value = alpha < 0.999 ? ColorFormatter.rgbaString(color) : ColorFormatter.rgbString(color)
-                ClipboardManager.copy(value)
-                statusText = "\(name): \(value) copied"
+                copyToClipboard(value, label: name)
             }
         }
         if showFormatHSL {
             Button("Copy HSL") {
                 let alpha = color.srgb.alphaComponent
                 let value = alpha < 0.999 ? ColorFormatter.hslaString(color) : ColorFormatter.hslString(color)
-                ClipboardManager.copy(value)
-                statusText = "\(name): \(value) copied"
+                copyToClipboard(value, label: name)
             }
         }
         if showFormatHSB {
             Button("Copy HSB") {
                 let value = formattedHSB(for: SRGBColor(color) ?? SRGBColor(r: 0, g: 0, b: 0))
-                ClipboardManager.copy(value)
-                statusText = "\(name): \(value) copied"
+                copyToClipboard(value, label: name)
             }
         }
         if showFormatCMYK {
             Button("Copy CMYK") {
                 let value = formattedCMYK(for: SRGBColor(color) ?? SRGBColor(r: 0, g: 0, b: 0))
-                ClipboardManager.copy(value)
-                statusText = "\(name): \(value) copied"
+                copyToClipboard(value, label: name)
             }
         }
         if showFormatLAB {
             Button("Copy LAB") {
                 let value = formattedLAB(for: SRGBColor(color) ?? SRGBColor(r: 0, g: 0, b: 0))
-                ClipboardManager.copy(value)
-                statusText = "\(name): \(value) copied"
+                copyToClipboard(value, label: name)
             }
         }
         if showFormatLCH {
             Button("Copy LCH") {
                 let value = formattedLCH(for: SRGBColor(color) ?? SRGBColor(r: 0, g: 0, b: 0))
-                ClipboardManager.copy(value)
-                statusText = "\(name): \(value) copied"
+                copyToClipboard(value, label: name)
             }
         }
         if allowRemove, let remove {

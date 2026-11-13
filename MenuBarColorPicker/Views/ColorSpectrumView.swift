@@ -173,7 +173,7 @@ struct ColorSpectrumView: View {
     }
     
     private func currentColor() -> SRGBColor {
-        SRGBColor(NSColor(calibratedHue: hue, saturation: saturation, brightness: brightness, alpha: alpha))
+        SRGBColor(NSColor(hue: hue, saturation: saturation, brightness: brightness, alpha: alpha))
             ?? SRGBColor(r: 0, g: 0, b: 0, a: alpha)
     }
     
@@ -182,6 +182,6 @@ struct ColorSpectrumView: View {
     }
     
     private func baseSwiftUIColor() -> Color {
-        Color(nsColor: NSColor(calibratedHue: hue, saturation: cx, brightness: 1.0, alpha: 1.0))
+        Color(nsColor: NSColor(hue: hue, saturation: cx, brightness: 1.0, alpha: 1.0))
     }
 }

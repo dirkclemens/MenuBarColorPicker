@@ -46,7 +46,7 @@ struct SRGBColor: Equatable {
     }
 
     static func fromHSB(h: Double, s: Double, b: Double, alpha: Double = 1.0) -> SRGBColor {
-        let color = NSColor(calibratedHue: clamp01(h), saturation: clamp01(s), brightness: clamp01(b), alpha: clamp01(alpha))
+        let color = NSColor(hue: clamp01(h), saturation: clamp01(s), brightness: clamp01(b), alpha: clamp01(alpha))
         return SRGBColor(color) ?? SRGBColor(r: 0, g: 0, b: 0, a: clamp01(alpha))
     }
 

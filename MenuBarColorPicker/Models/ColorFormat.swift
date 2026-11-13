@@ -1,30 +1,7 @@
 import Foundation
 import SwiftUI
 
-enum ColorFormat: String, CaseIterable, Identifiable {
-    case hex
-    case rgb
-    case hsl
-
-    var id: String { rawValue }
-
-    var label: String {
-        rawValue.uppercased()
-    }
-}
-
 enum ColorFormatter {
-    static func format(_ color: NSColor, format: ColorFormat, hexUppercase: Bool, hexPrefix: Bool) -> String {
-        switch format {
-        case .hex:
-            return hexString(color, uppercase: hexUppercase, prefix: hexPrefix)
-        case .rgb:
-            return rgbString(color)
-        case .hsl:
-            return hslString(color)
-        }
-    }
-    
     static func hexString(_ color: NSColor, uppercase: Bool, prefix: Bool) -> String {
         let c = color.srgb
         let r = Int((c.redComponent * 255.0).rounded())

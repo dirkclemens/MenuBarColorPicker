@@ -8,13 +8,6 @@ final class PaletteStore: ObservableObject {
 
     @Published private(set) var customColors: [StoredColor] = []
 
-    // Default export/import file on Desktop
-    private var desktopJSONURL: URL {
-        FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("Desktop")
-            .appendingPathComponent("MenuBarColorPicker-custom-colors.json")
-    }
-    
     init() {
         load()
     }

@@ -5,6 +5,7 @@ import Combine
 @MainActor
 final class LoginItemManager: ObservableObject {
     @Published private(set) var isEnabled: Bool = false
+    @Published private(set) var requiresApproval: Bool = false
     @Published var lastError: String?
 
     init() {
@@ -12,7 +13,9 @@ final class LoginItemManager: ObservableObject {
     }
 
     func refresh() {
-        isEnabled = (SMAppService.mainApp.status == .enabled)
+        let status = SMAppService.mainApp.status
+        isEnabled = (status == .enabled)
+        requiresApproval = (status == .requiresApproval)
     }
 
     func setEnabled(_ enabled: Bool) {

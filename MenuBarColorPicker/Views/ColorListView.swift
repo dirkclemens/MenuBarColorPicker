@@ -119,11 +119,11 @@ struct ColorListView: View {
             NamedColor(name: "systemIndigoColor", color: .systemIndigo),
             NamedColor(name: "systemBrownColor", color: .systemBrown),
             NamedColor(name: "systemGrayColor", color: .systemGray),
-            NamedColor(name: "systemGray2Color", color: NSColor.systemGray.withAlphaComponent(0.85)),
-            NamedColor(name: "systemGray3Color", color: NSColor.systemGray.withAlphaComponent(0.7)),
-            NamedColor(name: "systemGray4Color", color: NSColor.systemGray.withAlphaComponent(0.55)),
-            NamedColor(name: "systemGray5Color", color: NSColor.systemGray.withAlphaComponent(0.4)),
-            NamedColor(name: "systemGray6Color", color: NSColor.systemGray.withAlphaComponent(0.25))
+            NamedColor(name: "systemGray2Color (iOS, light)", color: NSColor(hex: "#AEAEB2") ?? .systemGray),
+            NamedColor(name: "systemGray3Color (iOS, light)", color: NSColor(hex: "#C7C7CC") ?? .systemGray),
+            NamedColor(name: "systemGray4Color (iOS, light)", color: NSColor(hex: "#D1D1D6") ?? .systemGray),
+            NamedColor(name: "systemGray5Color (iOS, light)", color: NSColor(hex: "#E5E5EA") ?? .systemGray),
+            NamedColor(name: "systemGray6Color (iOS, light)", color: NSColor(hex: "#F2F2F7") ?? .systemGray)
         ]
     }
 

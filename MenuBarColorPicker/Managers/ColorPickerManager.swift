@@ -10,7 +10,6 @@ import Combine
 final class ColorPickerManager: ObservableObject {
     @Published private(set) var isActive: Bool = false
     @Published var pickedColor: NSColor?
-    @Published var lastError: String?
 
     private var sampler: NSColorSampler?
 
@@ -24,7 +23,6 @@ final class ColorPickerManager: ObservableObject {
     func start() {
         guard !isActive else { return }
         isActive = true
-        lastError = nil
 
         let sampler = NSColorSampler()
         self.sampler = sampler

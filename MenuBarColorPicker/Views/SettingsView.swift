@@ -1,7 +1,7 @@
+import ServiceManagement
 import SwiftUI
 
 struct SettingsView: View {
-    @EnvironmentObject private var colorPicker: ColorPickerManager
     @EnvironmentObject private var loginItemManager: LoginItemManager
 
     @AppStorage("hexUppercase") private var hexUppercase = true
@@ -48,6 +48,13 @@ struct SettingsView: View {
                 get: { loginItemManager.isEnabled },
                 set: { loginItemManager.setEnabled($0) }
             ))
+            if loginItemManager.requiresApproval {
+                Button("Approve in System Settings…") {
+                    SMAppService.openSystemSettingsLoginItems()
+                }
+                .buttonStyle(.link)
+                .font(.caption)
+            }
             if let error = loginItemManager.lastError {
                 Text(error)
                     .font(.caption)
@@ -59,6 +66,8 @@ struct SettingsView: View {
         .frame(maxWidth: .infinity)
         .onAppear {
             DockIconManager.apply(showDockIcon: showDockIcon)
+            // The user may have changed login items in System Settings meanwhile.
+            loginItemManager.refresh()
         }
     }
 }

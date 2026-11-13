@@ -216,7 +216,7 @@ struct ColorWheelView: View {
     }
 
     private func currentColor() -> SRGBColor {
-        SRGBColor(NSColor(calibratedHue: hue, saturation: saturation, brightness: brightness, alpha: opacity))
+        SRGBColor(NSColor(hue: hue, saturation: saturation, brightness: brightness, alpha: opacity))
             ?? SRGBColor(r: 0, g: 0, b: 0, a: opacity)
     }
     
