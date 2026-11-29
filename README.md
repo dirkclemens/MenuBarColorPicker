@@ -26,8 +26,8 @@ MenuBarColorPicker is a macOS `MenuBarExtra` app that turns colour picking into 
 
 ## Requirements
 - macOS 14.0 or later (no Screen Recording permission required)
-- Apple Silicon or Intel (Universal build; the prebuilt DMG is Apple Silicon only)
-- Xcode 15+ (SwiftUI, MenuBarExtra)
+- Apple Silicon or Intel (Release builds are Universal; the prebuilt DMG 1.0.1 is still Apple Silicon only)
+- Xcode 26+ to build from source (Swift 6.2, SwiftUI, MenuBarExtra)
 
 ---
 
