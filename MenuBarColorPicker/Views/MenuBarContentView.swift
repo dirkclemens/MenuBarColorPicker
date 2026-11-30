@@ -1,5 +1,6 @@
 import AppKit
 import Foundation
+import AboutKit
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -460,6 +461,12 @@ struct MenuBarContentView: View {
                 .truncationMode(.middle)
                 .help(statusText)
             Spacer()
+            Button(action: { AboutWindowController.shared.show(.app) }) {
+                Image(systemName: "info.circle")
+                    .font(.system(size: 12))
+            }
+            .foregroundColor(.secondary)
+            .help("About MenuBarColorPicker")
             Button(action: { NSApp.terminate(nil) }) {
                 Image(systemName: "power")
                     .font(.system(size: 12))
