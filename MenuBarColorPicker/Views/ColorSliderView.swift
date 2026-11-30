@@ -15,7 +15,7 @@ struct ColorSliderView: View {
             case .rgb: return "RGB"
             case .hsb: return "HSB"
             case .cmyk: return "CMYK"
-            case .gray: return "Gray"
+            case .gray: return String(localized: "Gray")
             }
         }
     }

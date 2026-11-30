@@ -11,11 +11,11 @@ enum PaletteMode: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .swatches: return "Swatches"
-        case .wheel: return "Wheel"
-        case .spectrum: return "Spectrum"
-        case .sliders: return "Sliders"
-        case .list: return "List"
+        case .swatches: return String(localized: "Swatches")
+        case .wheel: return String(localized: "Wheel")
+        case .spectrum: return String(localized: "Spectrum")
+        case .sliders: return String(localized: "Sliders")
+        case .list: return String(localized: "List")
         }
     }
 

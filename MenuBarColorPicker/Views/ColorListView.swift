@@ -12,11 +12,11 @@ struct ColorListView: View {
 
         var label: String {
             switch self {
-            case .standard: return "Std."
-            case .developer: return "Dev"
-            case .webSafe: return "Web"
-            case .cssNamed: return "CSS"
-            case .ralClassic: return "Ind."
+            case .standard: return String(localized: "Std.")
+            case .developer: return String(localized: "Dev")
+            case .webSafe: return String(localized: "Web")
+            case .cssNamed: return String(localized: "CSS")
+            case .ralClassic: return String(localized: "Ind.")
             }
         }
     }

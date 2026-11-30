@@ -9,7 +9,7 @@ struct CurrentColorPreviewView: View {
     var body: some View {
         HStack(spacing: 8) {
             Spacer()
-            SwatchView(color: color, title: "Current Color", width: 128, height: 20) {
+            SwatchView(color: color, title: String(localized: "Current Color"), width: 128, height: 20) {
                 onCopy(color)
             }
             .frame(width: 128, height: 32)

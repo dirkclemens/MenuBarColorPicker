@@ -75,7 +75,7 @@ struct MenuBarContentView: View {
                     paletteStore.add(color: color)
                     setSelectedColor(picked)
                     scheduleFormatSync()
-                    copyToClipboard(formattedHex(for: picked), label: "Picked color")
+                    copyToClipboard(formattedHex(for: picked), label: String(localized: "Picked color"))
                     colorPicker.pickedColor = nil
                 }
                 .onAppear {
@@ -271,7 +271,7 @@ struct MenuBarContentView: View {
                     color: currentColor(),
                     onCopy: { color in
                         guard let srgb = SRGBColor(color) else { return }
-                        copyToClipboard(formattedHex(for: srgb), label: "Current color")
+                        copyToClipboard(formattedHex(for: srgb), label: String(localized: "Current color"))
                     },
                     onAdd: { color in
                         onAdd(color)
@@ -375,13 +375,13 @@ struct MenuBarContentView: View {
     }
 
     private var formatValidationMessage: String? {
-        if showFormatHex, hexInputInvalid { return "Invalid HEX format" }
-        if showFormatRGB, rgbInputInvalid { return "Invalid RGB format" }
-        if showFormatHSL, hslInputInvalid { return "Invalid HSL format" }
-        if showFormatHSB, hsbInputInvalid { return "Invalid HSB format" }
-        if showFormatCMYK, cmykInputInvalid { return "Invalid CMYK format" }
-        if showFormatLAB, labInputInvalid { return "Invalid LAB format" }
-        if showFormatLCH, lchInputInvalid { return "Invalid LCH format" }
+        if showFormatHex, hexInputInvalid { return String(localized: "Invalid HEX format") }
+        if showFormatRGB, rgbInputInvalid { return String(localized: "Invalid RGB format") }
+        if showFormatHSL, hslInputInvalid { return String(localized: "Invalid HSL format") }
+        if showFormatHSB, hsbInputInvalid { return String(localized: "Invalid HSB format") }
+        if showFormatCMYK, cmykInputInvalid { return String(localized: "Invalid CMYK format") }
+        if showFormatLAB, labInputInvalid { return String(localized: "Invalid LAB format") }
+        if showFormatLCH, lchInputInvalid { return String(localized: "Invalid LCH format") }
         return nil
     }
     
@@ -415,11 +415,11 @@ struct MenuBarContentView: View {
                 ForEach(0..<paletteStore.maxSlots, id: \.self) { index in
                     if index < paletteStore.customColors.count {
                         let stored = paletteStore.customColors[index]
-                        SwatchView(color: stored.nsColor, title: "Custom \(index + 1)") {
+                        SwatchView(color: stored.nsColor, title: String(localized: "Custom \(index + 1)")) {
                             selectColor(stored.nsColor)
                         }
                         .contextMenu {
-                            formatContextMenu(for: stored.nsColor, name: "Custom \(index + 1)", allowRemove: true) {
+                            formatContextMenu(for: stored.nsColor, name: String(localized: "Custom \(index + 1)"), allowRemove: true) {
                                 paletteStore.remove(id: stored.id)
                             }
                         }
@@ -863,7 +863,7 @@ struct MenuBarContentView: View {
     private func copyToClipboard(_ value: String, label: String) {
         guard !value.isEmpty else { return }
         ClipboardManager.copy(value)
-        showStatus("\(label): \(value) copied")
+        showStatus(String(localized: "\(label): \(value) copied"))
     }
 
     private func showStatus(_ text: String) {
@@ -895,9 +895,9 @@ struct MenuBarContentView: View {
         let response = panel.runModal()
         guard response == .OK, let url = panel.url else { return }
         if paletteStore.exportToJSON(url: url) {
-            showStatus("Custom colors saved")
+            showStatus(String(localized: "Custom colors saved"))
         } else {
-            showStatus("Failed to save custom colors")
+            showStatus(String(localized: "Failed to save custom colors"))
         }
     }
 
@@ -911,9 +911,9 @@ struct MenuBarContentView: View {
             let response = panel.runModal()
             guard response == .OK, let url = panel.url else { return }
             if paletteStore.importFromJSON(url: url) {
-                showStatus("Custom colors loaded")
+                showStatus(String(localized: "Custom colors loaded"))
             } else {
-                showStatus("Failed to load custom colors")
+                showStatus(String(localized: "Failed to load custom colors"))
             }
         }
     }
