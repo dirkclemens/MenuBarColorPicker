@@ -21,6 +21,7 @@ MenuBarColorPicker is a macOS `MenuBarExtra` app that turns colour picking into 
 - Additional color lists: Developer, Web Safe, CSS Named Colors, RAL Classic (approximated)
 - Editable format fields (input in all formats supported)
 - Per-format on/off switches for performance optimization
+- Tells you when a new version is available, with a link to the download
 
 ---
 

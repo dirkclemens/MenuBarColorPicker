@@ -2,6 +2,7 @@ import AppKit
 import Foundation
 import AboutKit
 import SwiftUI
+import UpdateKit
 import UniformTypeIdentifiers
 
 struct MenuBarContentView: View {
@@ -467,6 +468,12 @@ struct MenuBarContentView: View {
             }
             .foregroundColor(.secondary)
             .help("About MenuBarColorPicker")
+            Button(action: { Updater.shared.checkNow() }) {
+                Image(systemName: "arrow.triangle.2.circlepath")
+                    .font(.system(size: 12))
+            }
+            .foregroundColor(.secondary)
+            .help("Check for Updates…")
             Button(action: { NSApp.terminate(nil) }) {
                 Image(systemName: "power")
                     .font(.system(size: 12))
