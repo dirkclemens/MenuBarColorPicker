@@ -98,6 +98,7 @@ struct MenuBarContentView: View {
             }
         }
         .animation(.easeInOut(duration: 0.25), value: page)
+        .background(.windowBackground)
         .onChange(of: showFormatHex) { _, _ in scheduleFormatSync() }
         .onChange(of: showFormatRGB) { _, _ in scheduleFormatSync() }
         .onChange(of: showFormatHSL) { _, _ in scheduleFormatSync() }
